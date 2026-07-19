@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import { Model } from "./model.js";
 
+const start = performance.now();
 /*------------------------------
 Renderer
 ------------------------------*/
@@ -43,10 +44,10 @@ const controls = new OrbitControls(camera, renderer.domElement);
 /*------------------------------
 Helpers
 ------------------------------*/
-const gridHelper = new THREE.GridHelper(10, 10);
-scene.add(gridHelper);
-const axesHelper = new THREE.AxesHelper(5);
-scene.add(axesHelper);
+// const gridHelper = new THREE.GridHelper(10, 10);
+// scene.add(gridHelper);
+// const axesHelper = new THREE.AxesHelper(5);
+// scene.add(axesHelper);
 
 /*------------------------------
 Model
@@ -55,11 +56,15 @@ const skull = new Model({
   scene,
   placeOnLoad: true,
   name: "skull",
+  color1: "red",
+  color2: "yellow",
   file: "./models/skull.glb",
 });
 
 const horse = new Model({
   name: "horse",
+  color1: "blue",
+  color2: "pink",
   file: "./models/horse.glb",
   scene,
 });
@@ -100,3 +105,5 @@ function onWindowResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 window.addEventListener("resize", onWindowResize, false);
+
+console.log("total:", performance.now() - start);
