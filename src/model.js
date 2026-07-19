@@ -12,6 +12,7 @@ export class Model {
   constructor(obj) {
     this.name = obj.name;
     this.file = obj.file;
+    this.background = obj.bg;
     this.scene = obj.scene;
     this.inScene = false;
     this.color1 = obj.color1;
@@ -88,12 +89,28 @@ export class Model {
   };
 
   add() {
+    if (this.inScene) return;
     this.scene.add(this.particles);
     gsap.to(this.particles.material.uniforms.uScale, {
       value: 1,
       delay: initial ? 0.0 : 0.5,
       duration: 0.8,
       ease: "power3.out",
+    });
+    gsap.fromTo(
+      this.particles.rotation,
+      {
+        y: Math.PI,
+      },
+      {
+        y: 0,
+        duration: 0.8,
+        ease: "power3.out",
+      },
+    );
+    gsap.to("body", {
+      background: this.background,
+      duration: 0.8,
     });
     initial = false;
     this.inScene = true;
@@ -108,6 +125,12 @@ export class Model {
         this.scene.remove(this.particles);
         this.inScene = false;
       },
+    });
+
+    gsap.to(this.particles.rotation, {
+      y: Math.PI,
+      duration: 0.8,
+      ease: "power3.out",
     });
   }
 }

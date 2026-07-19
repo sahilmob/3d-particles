@@ -1,3 +1,4 @@
+import gsap from "gsap";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
 import { Model } from "./model.js";
@@ -40,6 +41,7 @@ Mesh
 OrbitControls
 ------------------------------*/
 const controls = new OrbitControls(camera, renderer.domElement);
+controls.enabled = false;
 
 /*------------------------------
 Helpers
@@ -60,6 +62,7 @@ const skull = new Model({
   name: "skull",
   color1: "red",
   color2: "yellow",
+  bg: "#47001b",
   file: "./models/skull.glb",
 });
 
@@ -67,6 +70,7 @@ const horse = new Model({
   name: "horse",
   color1: "blue",
   color2: "pink",
+  bg: "#110047",
   file: "./models/horse.glb",
   scene,
 });
@@ -114,5 +118,13 @@ function onWindowResize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 window.addEventListener("resize", onWindowResize, false);
+window.addEventListener("mousemove", (e) => {
+  const x = e.clientX;
+  const y = e.clientY;
 
+  gsap.to(scene.rotation, {
+    y: gsap.utils.mapRange(0, window.innerWidth, -0.5, 0.5, x),
+    x: gsap.utils.mapRange(0, window.innerHeight, -0.5, 0.5, y),
+  });
+});
 console.log("total:", performance.now() - start);
