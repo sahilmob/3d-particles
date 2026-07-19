@@ -5,3 +5,4 @@ dist
 *.lock
 package-lock.json
 .cache/*
+.DS_Store
