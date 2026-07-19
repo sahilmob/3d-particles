@@ -49,6 +49,8 @@ Helpers
 // const axesHelper = new THREE.AxesHelper(5);
 // scene.add(axesHelper);
 
+const clock = new THREE.Clock();
+
 /*------------------------------
 Model
 ------------------------------*/
@@ -93,6 +95,13 @@ Loop
 const animate = function () {
   requestAnimationFrame(animate);
   renderer.render(scene, camera);
+  if (skull.inScene) {
+    skull.particles.material.uniforms.uTime.value = clock.getElapsedTime();
+  }
+
+  if (horse.inScene) {
+    horse.particles.material.uniforms.uTime.value = clock.getElapsedTime();
+  }
 };
 animate();
 

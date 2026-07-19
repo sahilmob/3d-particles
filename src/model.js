@@ -4,6 +4,9 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler";
 import vertexShader from "./shader/vertexShader.glsl";
 import fragmentShader from "./shader/fragmentShader.glsl";
+import gsap from "gsap";
+
+let initial = true;
 
 export class Model {
   constructor(obj) {
@@ -34,25 +37,40 @@ export class Model {
       console.log(this.mesh);
 
       const sampler = new MeshSurfaceSampler(this.mesh).build();
-      const nunParticles = 10000;
+      const numParticles = 10000;
       const geo = new THREE.BufferGeometry();
-      const particlePosition = new Float32Array(nunParticles * 3);
+      const particlePosition = new Float32Array(numParticles * 3);
+      const particleRandomness = new Float32Array(numParticles * 3);
       const start = performance.now();
       const newPosition = new THREE.Vector3();
-      for (let i = 0; i < nunParticles; i++) {
+      for (let i = 0; i < numParticles; i++) {
         sampler.sample(newPosition);
         particlePosition.set(newPosition.toArray(), i * 3);
+        particleRandomness.set(
+          [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1],
+          i * 3,
+        );
       }
       const end = performance.now();
 
       const pos = new THREE.BufferAttribute(particlePosition, 3, false);
+      const randomness = new THREE.BufferAttribute(
+        particleRandomness,
+        3,
+        false,
+      );
       geo.setAttribute("position", pos);
+      geo.setAttribute("aRandomness", randomness);
       this.particles = new THREE.Points(
         geo,
         new THREE.ShaderMaterial({
           vertexShader,
           fragmentShader,
           uniforms: {
+            uScale: {
+              value: 0.0,
+            },
+            uTime: { value: 0.0 },
             uColor1: { value: new THREE.Color(this.color1) },
             uColor2: { value: new THREE.Color(this.color2) },
           },
@@ -71,11 +89,25 @@ export class Model {
 
   add() {
     this.scene.add(this.particles);
+    gsap.to(this.particles.material.uniforms.uScale, {
+      value: 1,
+      delay: initial ? 0.0 : 0.5,
+      duration: 0.8,
+      ease: "power3.out",
+    });
+    initial = false;
     this.inScene = true;
   }
 
   remove() {
-    this.scene.remove(this.particles);
-    this.inScene = false;
+    gsap.to(this.particles.material.uniforms.uScale, {
+      value: 0,
+      duration: 0.8,
+      ease: "power3.out",
+      onComplete: () => {
+        this.scene.remove(this.particles);
+        this.inScene = false;
+      },
+    });
   }
 }
